@@ -95,6 +95,15 @@ class LinkedList {
         return (cabeza != null) ? cabeza.dato : null;
     }
 
+    public Object obtenerUltimo() {
+        if (cabeza == null) return null;
+        Node actual = cabeza;
+        while (actual.siguiente != null) {
+            actual = actual.siguiente;
+        }
+        return actual.dato;
+    }
+
     public boolean estaVacia() {
         return cabeza == null;
     }
@@ -111,13 +120,29 @@ class LinkedList {
     }
 
     public void mostrarEnLinea() {
-        Node actual = cabeza;
-        while (actual != null) {
-            System.out.print(actual.dato);
-            actual = actual.siguiente;
-            if (actual != null) System.out.print(" -> ");
+        if (cabeza == null) {
+            System.out.print("Lista vacía");
+            System.out.println();
+            return;
         }
-        if (cabeza == null) System.out.print("Lista vacía");
+        
+        // Crear un array temporal para almacenar los elementos
+        Object[] elementos = new Object[tamaño];
+        Node actual = cabeza;
+        int i = 0;
+        
+        // Llenar el array con los elementos
+        while (actual != null) {
+            elementos[i] = actual.dato;
+            actual = actual.siguiente;
+            i++;
+        }
+        
+        // Mostrar en orden inverso
+        for (int j = tamaño - 1; j >= 0; j--) {
+            System.out.print(elementos[j]);
+            if (j > 0) System.out.print(" -> ");
+        }
         System.out.println();
     }
 
@@ -150,7 +175,7 @@ class Pila {
     }
 
     public Object peek() {
-        return lista.obtenerCabeza();
+        return lista.obtenerCabeza(); // CORREGIDO: Pila debe ver el tope (cabeza)
     }
 
     public boolean estaVacia() {
@@ -173,11 +198,19 @@ class Cola {
     }
 
     public void enqueue(Object dato) {
-        lista.insertarAlFinal(dato);
+        lista.insertarAlInicio(dato);
     }
 
     public Object dequeue() {
-        return lista.eliminarCabeza();
+        return lista.eliminarUltimo();
+    }
+
+    public Object peek() {
+        return lista.obtenerUltimo(); // CORREGIDO: Cola debe ver el final (último elemento)
+    }
+
+    public boolean estaVacia() {
+        return lista.estaVacia();
     }
 
     public void eliminar(Object dato) {
@@ -244,6 +277,40 @@ public class Navegador {
         cola.mostrar();
     }
 
+    private void verPrimerElementoCola() {
+        if (cola.estaVacia()) {
+            System.out.println("La cola está vacía.");
+            return;
+        }
+        Object primera = cola.peek();
+        System.out.println("Primer elemento en la cola: " + primera);
+    }
+
+    private void verTopeHistorial() {
+        if (historial.estaVacia()) {
+            System.out.println("El historial está vacío.");
+            return;
+        }
+        Object tope = historial.peek();
+        System.out.println("Página actual (tope del historial): " + tope);
+    }
+
+    private void procesarSiguientePagina() {
+        if (cola.estaVacia()) {
+            System.out.println("La cola de procesamiento está vacía.");
+            return;
+        }
+        Object pagina = cola.dequeue();
+        System.out.println("Procesando página: " + pagina);
+    }
+
+    private void agregarPaginaACola() {
+        System.out.print("Ingrese URL para agregar a la cola de procesamiento: ");
+        String url = scanner.nextLine();
+        cola.enqueue(url);
+        System.out.println("Página agregada a la cola de procesamiento: " + url);
+    }
+
     public void menu() {
         int opcion;
         do {
@@ -253,7 +320,11 @@ public class Navegador {
             System.out.println("3. Eliminar última página");
             System.out.println("4. Deshacer (CTRL Z)");
             System.out.println("5. Mostrar COLA de páginas");
-            System.out.println("6. Salir");
+            System.out.println("6. Ver próxima página a procesar (PEEK COLA)");
+            System.out.println("7. Ver página actual - tope del historial (PEEK PILA)");
+            System.out.println("8. Procesar siguiente página en la cola (DEQUEUE)");
+            System.out.println("9. Agregar página a cola de procesamiento (ENQUEUE)");
+            System.out.println("10. Salir");
             System.out.print("Seleccione una opción: ");
             opcion = scanner.nextInt();
             scanner.nextLine(); // Limpiar buffer
@@ -264,10 +335,14 @@ public class Navegador {
                 case 3: eliminarUltimaPagina(); break;
                 case 4: deshacerCtrlZ(); break;
                 case 5: mostrarCola(); break;
-                case 6: System.out.println("Saliendo del navegador..."); break;
+                case 6: verPrimerElementoCola(); break;
+                case 7: verTopeHistorial(); break;
+                case 8: procesarSiguientePagina(); break;
+                case 9: agregarPaginaACola(); break;
+                case 10: System.out.println("Saliendo del navegador..."); break;
                 default: System.out.println("Opción inválida."); break;
             }
-        } while (opcion != 6);
+        } while (opcion != 10);
     }
 
     
